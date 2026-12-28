@@ -28,7 +28,23 @@ jobs:
         run: |
           rm -rf android ios web linux macos windows test
           flutter create --project-name andinet_bajaj --platforms=android .
+          python3 - <<'EOF'
+          from pathlib import Path
 
+          settings = Path("android/settings.gradle")
+          if settings.exists():
+              txt = settings.read_text()
+              txt = txt.replace('id "org.jetbrains.kotlin.android" version "1.8.22"', 'id "org.jetbrains.kotlin.android" version "1.9.24"')
+              txt = txt.replace("id 'org.jetbrains.kotlin.android' version '1.8.22'", "id 'org.jetbrains.kotlin.android' version '1.9.24'")
+              settings.write_text(txt)
+
+          build_gradle = Path("android/build.gradle")
+          if build_gradle.exists():
+              txt = build_gradle.read_text()
+              import re
+              txt = re.sub(r"ext\.kotlin_version\s*=\s*['\"][^'\"]+['\"]", "ext.kotlin_version = '1.9.24'", txt)
+              build_gradle.write_text(txt)
+          EOF
       - name: Install dependencies
         run: flutter pub get
 
