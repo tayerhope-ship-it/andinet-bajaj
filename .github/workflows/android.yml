@@ -1,4 +1,4 @@
-name: Build Andinet Bajaj APK
+name: Build Android APK
 
 on:
   workflow_dispatch:
@@ -28,21 +28,11 @@ jobs:
         run: |
           rm -rf android ios web linux macos windows test
           flutter create --project-name andinet_bajaj --platforms=android .
-          python3 - <<'EOF'
-          import re
-          from pathlib import Path
 
-          for rel in ("android/settings.gradle", "android/settings.gradle.kts", "android/build.gradle", "android/build.gradle.kts"):
-              p = Path(rel)
-              if not p.exists():
-                  continue
-              s = p.read_text()
-              s = re.sub(r'(kotlin\.android["\']?\s+version\s*["\'])[^"\']+', r'\g<1>2.0.20', s)
-              s = re.sub(r'(ext\.kotlin_version\s*=\s*["\'])[^"\']+', r'\g<1>2.0.20', s)
-              p.write_text(s)
-          EOF
+      - name: Pin shared_preferences to 2.3.3
+        run: |
+          python3 -c 'import pathlib, re; p = pathlib.Path("pubspec.yaml"); s = p.read_text(); s = re.sub(r"(shared_preferences:\s*).*", r"\g<1>2.3.3", s); p.write_text(s)'
 
-          EOF
       - name: Install dependencies
         run: flutter pub get
 
