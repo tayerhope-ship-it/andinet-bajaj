@@ -31,7 +31,7 @@ class AndinetBajajApp extends StatelessWidget {
 class ApiService {
   static const String _cachePrefix = 'andinet_bajaj_cache_';
 
-  static Future> callApi({
+  static Future callApi({
     required String action,
     Map<String, String>? params,
     bool useCacheOnFail = true,
